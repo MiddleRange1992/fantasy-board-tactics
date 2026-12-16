@@ -12,8 +12,11 @@
 // - 2026-12-16更新: デッキの5体の駒は対戦開始時点で盤面に配置済み（召喚方式ではない）
 // - 2026-12-16更新: 画面は縦向きレイアウト（自分のボードが手前、相手が奥）
 //
-// 未決定事項のプロトタイプ実装（設計書に明記。設定で変更可能）:
-// - 地形ダメージのタイミング: RULES.terrainDamageTiming（既定 "entry"）
+// 決定事項（2026-12-16、バランス検証を踏まえて決定）:
+// - 地形ダメージのタイミング: 「ターン終了時」（RULES.terrainDamageTiming = "end"）
+// - 席バランス補償: 先手は初ターンAP2で開始する（初ターンのみ+1）
+//
+// 未決定事項のプロトタイプ実装（設計書に明記）:
 // - 5体の初期配置の詳細: 自陣8×4の任意のマスに配置可能とした
 // - 勝利条件: 相手の駒を全滅させる。30ラウンド経過時は残りHP合計で判定
 
@@ -25,7 +28,8 @@ const RULES = {
   deckCostCap: 55,
   piecesPerDeck: 5,
   roundLimit: 30,
-  terrainDamageTiming: "entry", // "entry" | "end" | "both"（Notionでは未決定）
+  firstTurnApBonus: 1, // 先手の初ターンのみAP+1（席バランス補償）
+  terrainDamageTiming: "end", // "entry" | "end" | "both"（2026-12-16に「end」で決定）
   lavaDamage: 2,
   poisonDamage: 1,
   poisonTurns: 2,
@@ -194,6 +198,8 @@ function startTurn(state, side) {
   const p = state.players[side];
   p.turnCount += 1;
   p.maxAp = Math.min(p.turnCount, RULES.apCap);
+  // 席バランス補償: 先手の初ターンのみAP+1（AP2で開始）
+  if (side === 0 && p.turnCount === 1) p.maxAp = Math.min(p.maxAp + RULES.firstTurnApBonus, RULES.apCap);
   p.ap = p.maxAp; // 未使用分は持ち越さない
   // 効果の処理順（暫定）: AP回復 → 毒 → 地形回復
   for (const t of state.tiles) {

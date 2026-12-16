@@ -31,13 +31,13 @@ for (const id of Object.keys(data.DECKS)) {
   console.log("board build ok");
 }
 
-// AP: ターンごとに+1、持ち越しなし、上限10
+// AP: ターンごとに+1、持ち越しなし、上限10。先手の初ターンのみAP2（席バランス補償）
 {
   const s = E.createSetup("forest", "ember", 7);
   E.autoBuild(s, 0); E.autoBuild(s, 1); E.startBattle(s);
-  assert.strictEqual(s.players[0].ap, 1, "turn1 AP=1");
+  assert.strictEqual(s.players[0].ap, 2, "first player turn1 AP=2 (compensation)");
   E.endTurn(s);
-  assert.strictEqual(s.players[1].ap, 1);
+  assert.strictEqual(s.players[1].ap, 1, "second player turn1 AP=1");
   E.endTurn(s);
   assert.strictEqual(s.players[0].ap, 2, "turn2 AP=2");
   for (let i = 0; i < 40 && s.winner === null; i++) E.endTurn(s);
@@ -45,7 +45,7 @@ for (const id of Object.keys(data.DECKS)) {
   console.log("AP progression ok");
 }
 
-// 地形ルール: 水辺は水棲のみ、溶岩は進入時ダメージ（既定）
+// 地形ルール: 水辺は水棲のみ、溶岩はターン終了時ダメージ（2026-12-16決定）
 {
   const s = E.createSetup("sea", "forest", 3);
   let r = E.setTerrain(s, 0, 1, 4, "water");
@@ -71,7 +71,9 @@ for (const id of Object.keys(data.DECKS)) {
   const hpBefore = bone.hp;
   const mv = E.movePiece(s, bone, lavaTile.x, lavaTile.y);
   assert(mv.ok, mv.reason);
-  assert.strictEqual(bone.hp, hpBefore - 2, "lava entry damage");
+  assert.strictEqual(bone.hp, hpBefore, "no lava damage on entry (end-of-turn timing)");
+  E.endTurn(s); // 青のターン終了時に溶岩ダメージ
+  assert.strictEqual(bone.hp, hpBefore - 2, "lava damage at end of own turn");
   console.log("terrain rules ok");
 }
 

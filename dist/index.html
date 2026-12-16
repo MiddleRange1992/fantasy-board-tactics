@@ -155,10 +155,10 @@ h3 { color: var(--gold); margin: 14px 0 6px; }
     <ul>
       <li>各プレイヤーは対戦前に自分の8×4ボードを構築し、5体の駒を配置する。対戦時は両者のボードを接続した8×8盤面で戦う。</li>
       <li>相手の駒をすべて倒すと勝利。30ラウンド経過時は残りHP合計で判定（暫定）。</li>
-      <li>自分のターン開始時にAPが1増える（最大AP＝自分のターン数、上限10）。余ったAPは持ち越せない。</li>
+      <li>自分のターン開始時にAPが1増える（最大AP＝自分のターン数、上限10）。余ったAPは持ち越せない。先手は初ターンだけAP2で開始する（席バランス補償）。</li>
       <li>駒と地形は共通のコスト枠。デッキ総コスト上限は55（仮）。</li>
       <li>移動は1マスごとに地形の進入AP、攻撃は1AP。地形には防御・射程などの共通効果と種族ボーナスがある。水辺は水棲・飛行のみ進入可。</li>
-      <li>5体の初期配置の詳細と、地形ダメージのタイミングは企画上未決定。プロトタイプでは自陣の任意マスに配置可、地形ダメージは「進入時」を既定とする。</li>
+      <li>地形ダメージは自分のターン終了時に発生する（溶岩の上にいると2ダメージ。2026-12-16決定）。5体の初期配置の詳細は企画上未決定のため、自陣の任意マスに配置可とする。</li>
     </ul>
   </details>
 </section>
@@ -320,8 +320,11 @@ if (typeof module !== "undefined" && module.exports) {
 // - 2026-12-16更新: デッキの5体の駒は対戦開始時点で盤面に配置済み（召喚方式ではない）
 // - 2026-12-16更新: 画面は縦向きレイアウト（自分のボードが手前、相手が奥）
 //
-// 未決定事項のプロトタイプ実装（設計書に明記。設定で変更可能）:
-// - 地形ダメージのタイミング: RULES.terrainDamageTiming（既定 "entry"）
+// 決定事項（2026-12-16、バランス検証を踏まえて決定）:
+// - 地形ダメージのタイミング: 「ターン終了時」（RULES.terrainDamageTiming = "end"）
+// - 席バランス補償: 先手は初ターンAP2で開始する（初ターンのみ+1）
+//
+// 未決定事項のプロトタイプ実装（設計書に明記）:
 // - 5体の初期配置の詳細: 自陣8×4の任意のマスに配置可能とした
 // - 勝利条件: 相手の駒を全滅させる。30ラウンド経過時は残りHP合計で判定
 
@@ -333,7 +336,8 @@ const RULES = {
   deckCostCap: 55,
   piecesPerDeck: 5,
   roundLimit: 30,
-  terrainDamageTiming: "entry", // "entry" | "end" | "both"（Notionでは未決定）
+  firstTurnApBonus: 1, // 先手の初ターンのみAP+1（席バランス補償）
+  terrainDamageTiming: "end", // "entry" | "end" | "both"（2026-12-16に「end」で決定）
   lavaDamage: 2,
   poisonDamage: 1,
   poisonTurns: 2,
@@ -502,6 +506,8 @@ function startTurn(state, side) {
   const p = state.players[side];
   p.turnCount += 1;
   p.maxAp = Math.min(p.turnCount, RULES.apCap);
+  // 席バランス補償: 先手の初ターンのみAP+1（AP2で開始）
+  if (side === 0 && p.turnCount === 1) p.maxAp = Math.min(p.maxAp + RULES.firstTurnApBonus, RULES.apCap);
   p.ap = p.maxAp; // 未使用分は持ち越さない
   // 効果の処理順（暫定）: AP回復 → 毒 → 地形回復
   for (const t of state.tiles) {
