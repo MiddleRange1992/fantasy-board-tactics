@@ -721,7 +721,7 @@ let selectedPiece = null;
 let aiBusy = false;
 
 const $ = (id) => document.getElementById(id);
-const sideName = (s) => (s === 0 ? "青" : "赤");
+// sideName は engine.js の関数を使う（同名の再宣言はスクリプト全体を止めるため定義しない）
 
 function deckSummary(deckId) {
   const d = DECKS[deckId];
