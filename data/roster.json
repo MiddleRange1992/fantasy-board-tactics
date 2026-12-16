@@ -1,0 +1,594 @@
+{
+  "note": "数量・内容はすべて暫定案（Notion企画の初期案に基づく）。implemented はプロトタイプ実装済み。",
+  "races": [
+    {
+      "id": "elf",
+      "name": "エルフ",
+      "homeTerrain": [
+        "forest"
+      ],
+      "theme": "森の民。森で強化"
+    },
+    {
+      "id": "dwarf",
+      "name": "ドワーフ",
+      "homeTerrain": [
+        "mountain"
+      ],
+      "theme": "山の民。山で強化"
+    },
+    {
+      "id": "human",
+      "name": "人間",
+      "homeTerrain": [],
+      "theme": "バランス型"
+    },
+    {
+      "id": "orc",
+      "name": "オーク",
+      "homeTerrain": [],
+      "theme": "攻撃特化"
+    },
+    {
+      "id": "fairy",
+      "name": "妖精",
+      "homeTerrain": [
+        "forest"
+      ],
+      "theme": "飛行と森"
+    },
+    {
+      "id": "beast",
+      "name": "獣人",
+      "homeTerrain": [
+        "forest",
+        "plain"
+      ],
+      "theme": "移動力が高い"
+    },
+    {
+      "id": "dragon",
+      "name": "竜人",
+      "homeTerrain": [
+        "mountain",
+        "lava"
+      ],
+      "theme": "高コスト高性能"
+    },
+    {
+      "id": "sea",
+      "name": "海人",
+      "homeTerrain": [
+        "water"
+      ],
+      "theme": "水棲"
+    },
+    {
+      "id": "undead",
+      "name": "亡霊",
+      "homeTerrain": [
+        "swamp"
+      ],
+      "theme": "毒と沼"
+    },
+    {
+      "id": "ember",
+      "name": "炎魔",
+      "homeTerrain": [
+        "lava"
+      ],
+      "theme": "溶岩無効"
+    },
+    {
+      "id": "angel",
+      "name": "天使",
+      "homeTerrain": [
+        "ruins"
+      ],
+      "theme": "回復と聖盾"
+    },
+    {
+      "id": "goblin",
+      "name": "ゴブリン",
+      "homeTerrain": [
+        "swamp",
+        "cave"
+      ],
+      "theme": "低コストで数を出す"
+    },
+    {
+      "id": "treant",
+      "name": "樹人",
+      "homeTerrain": [
+        "forest"
+      ],
+      "theme": "高HP・低移動"
+    },
+    {
+      "id": "frost",
+      "name": "氷魔",
+      "homeTerrain": [
+        "snow"
+      ],
+      "theme": "雪原で強化"
+    },
+    {
+      "id": "thunder",
+      "name": "雷獣",
+      "homeTerrain": [
+        "plain"
+      ],
+      "theme": "速攻"
+    },
+    {
+      "id": "sand",
+      "name": "砂漠民",
+      "homeTerrain": [
+        "desert"
+      ],
+      "theme": "砂漠で強化"
+    },
+    {
+      "id": "shadow",
+      "name": "影人",
+      "homeTerrain": [
+        "swamp",
+        "ruins"
+      ],
+      "theme": "射程と毒"
+    },
+    {
+      "id": "mech",
+      "name": "機械人",
+      "homeTerrain": [
+        "ruins"
+      ],
+      "theme": "防御が高い"
+    },
+    {
+      "id": "star",
+      "name": "星詠み",
+      "homeTerrain": [
+        "ruins"
+      ],
+      "theme": "射程が長い"
+    },
+    {
+      "id": "spirit",
+      "name": "精霊",
+      "homeTerrain": [
+        "water",
+        "forest"
+      ],
+      "theme": "飛行と回復"
+    }
+  ],
+  "pieces": [
+    {
+      "id": "elf_archer",
+      "name": "森の射手",
+      "race": "elf",
+      "tier": "基本",
+      "implemented": true
+    },
+    {
+      "id": "elf_guardian",
+      "name": "樹霊の守護者",
+      "race": "elf",
+      "tier": "上級",
+      "implemented": true
+    },
+    {
+      "id": "dwarf_miner",
+      "name": "鉱山戦士",
+      "race": "dwarf",
+      "tier": "基本",
+      "implemented": true
+    },
+    {
+      "id": "dwarf_cannon",
+      "name": "大砲鍛冶",
+      "race": "dwarf",
+      "tier": "上級",
+      "implemented": true
+    },
+    {
+      "id": "human_sword",
+      "name": "剣士",
+      "race": "human",
+      "tier": "基本",
+      "implemented": true
+    },
+    {
+      "id": "human_knight",
+      "name": "騎士",
+      "race": "human",
+      "tier": "上級",
+      "implemented": true
+    },
+    {
+      "id": "orc_axeman",
+      "name": "斧兵",
+      "race": "orc",
+      "tier": "基本",
+      "implemented": true
+    },
+    {
+      "id": "orc_berserk",
+      "name": "狂戦士",
+      "race": "orc",
+      "tier": "上級",
+      "implemented": true
+    },
+    {
+      "id": "fairy_sprite",
+      "name": "花の妖精",
+      "race": "fairy",
+      "tier": "基本",
+      "implemented": true
+    },
+    {
+      "id": "fairy_queen",
+      "name": "夢の女王",
+      "race": "fairy",
+      "tier": "上級",
+      "implemented": true
+    },
+    {
+      "id": "beast_a",
+      "name": "狼の狩人",
+      "race": "beast",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "beast_b",
+      "name": "熊の戦士",
+      "race": "beast",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "dragon_a",
+      "name": "竜の若子",
+      "race": "dragon",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "dragon_b",
+      "name": "古竜の騎士",
+      "race": "dragon",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "sea_lancer",
+      "name": "潮の槍兵",
+      "race": "sea",
+      "tier": "基本",
+      "implemented": true
+    },
+    {
+      "id": "sea_witch",
+      "name": "深海の魔女",
+      "race": "sea",
+      "tier": "上級",
+      "implemented": true
+    },
+    {
+      "id": "undead_bone",
+      "name": "骸骨兵",
+      "race": "undead",
+      "tier": "基本",
+      "implemented": true
+    },
+    {
+      "id": "undead_ghost",
+      "name": "幽霊",
+      "race": "undead",
+      "tier": "上級",
+      "implemented": true
+    },
+    {
+      "id": "ember_mage",
+      "name": "火炎術士",
+      "race": "ember",
+      "tier": "基本",
+      "implemented": true
+    },
+    {
+      "id": "ember_golem",
+      "name": "熔岩ゴーレム",
+      "race": "ember",
+      "tier": "上級",
+      "implemented": true
+    },
+    {
+      "id": "angel_a",
+      "name": "白翼の侍者",
+      "race": "angel",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "angel_b",
+      "name": "大天使",
+      "race": "angel",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "goblin_a",
+      "name": "ゴブリン斥候",
+      "race": "goblin",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "goblin_b",
+      "name": "ゴブリン爆弾兵",
+      "race": "goblin",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "treant_a",
+      "name": "若木の番人",
+      "race": "treant",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "treant_b",
+      "name": "古木の巨人",
+      "race": "treant",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "frost_a",
+      "name": "氷の射手",
+      "race": "frost",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "frost_b",
+      "name": "吹雪の女王",
+      "race": "frost",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "thunder_a",
+      "name": "雷の子狼",
+      "race": "thunder",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "thunder_b",
+      "name": "嵐の獣王",
+      "race": "thunder",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "sand_a",
+      "name": "砂の旅人",
+      "race": "sand",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "sand_b",
+      "name": "オアシスの守護者",
+      "race": "sand",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "shadow_a",
+      "name": "影の刺客",
+      "race": "shadow",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "shadow_b",
+      "name": "闇の術師",
+      "race": "shadow",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "mech_a",
+      "name": "鉄の歩兵",
+      "race": "mech",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "mech_b",
+      "name": "要塞ゴーレム",
+      "race": "mech",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "star_a",
+      "name": "星読みの徒",
+      "race": "star",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "star_b",
+      "name": "天文術師",
+      "race": "star",
+      "tier": "上級",
+      "implemented": false
+    },
+    {
+      "id": "spirit_a",
+      "name": "風の精霊",
+      "race": "spirit",
+      "tier": "基本",
+      "implemented": false
+    },
+    {
+      "id": "spirit_b",
+      "name": "大精霊",
+      "race": "spirit",
+      "tier": "上級",
+      "implemented": false
+    }
+  ],
+  "terrains": [
+    {
+      "id": "plain",
+      "name": "平原",
+      "effect": "効果なし",
+      "implemented": true
+    },
+    {
+      "id": "forest",
+      "name": "森",
+      "effect": "防御+1。森の種族は攻撃+1",
+      "implemented": true
+    },
+    {
+      "id": "mountain",
+      "name": "山",
+      "effect": "防御+1、進入AP2",
+      "implemented": true
+    },
+    {
+      "id": "water",
+      "name": "水辺",
+      "effect": "水棲・飛行のみ進入可",
+      "implemented": true
+    },
+    {
+      "id": "lava",
+      "name": "溶岩",
+      "effect": "地形ダメージ（タイミング未決定）",
+      "implemented": true
+    },
+    {
+      "id": "swamp",
+      "name": "沼",
+      "effect": "進入AP2、攻撃-1",
+      "implemented": true
+    },
+    {
+      "id": "ruins",
+      "name": "遺跡",
+      "effect": "射程+1",
+      "implemented": true
+    },
+    {
+      "id": "snow",
+      "name": "雪原",
+      "effect": "進入AP2",
+      "implemented": true
+    },
+    {
+      "id": "desert",
+      "name": "砂漠",
+      "effect": "進入AP2、砂漠民は攻撃+1",
+      "implemented": false
+    },
+    {
+      "id": "cave",
+      "name": "洞窟",
+      "effect": "防御+1、飛行は進入不可",
+      "implemented": false
+    },
+    {
+      "id": "bridge",
+      "name": "橋",
+      "effect": "水辺の上に置くと全種族が渡れる",
+      "implemented": false
+    },
+    {
+      "id": "fort",
+      "name": "砦",
+      "effect": "防御+2、進入AP2",
+      "implemented": false
+    },
+    {
+      "id": "shrine",
+      "name": "祠",
+      "effect": "ターン開始時HP1回復",
+      "implemented": false
+    },
+    {
+      "id": "volcano",
+      "name": "火山",
+      "effect": "溶岩の強化版。ダメージ3",
+      "implemented": false
+    },
+    {
+      "id": "glacier",
+      "name": "氷河",
+      "effect": "進入AP2、氷魔は攻撃+1",
+      "implemented": false
+    },
+    {
+      "id": "jungle",
+      "name": "密林",
+      "effect": "防御+1、進入AP2",
+      "implemented": false
+    },
+    {
+      "id": "oasis",
+      "name": "オアシス",
+      "effect": "砂漠民・精霊はHP回復",
+      "implemented": false
+    },
+    {
+      "id": "graveyard",
+      "name": "墓地",
+      "effect": "亡霊は攻撃+1",
+      "implemented": false
+    },
+    {
+      "id": "crystal",
+      "name": "水晶洞",
+      "effect": "射程+1、星詠みは攻撃+1",
+      "implemented": false
+    },
+    {
+      "id": "storm",
+      "name": "嵐の丘",
+      "effect": "雷獣は攻撃+1",
+      "implemented": false
+    },
+    {
+      "id": "grove",
+      "name": "聖なる森",
+      "effect": "森の強化版。防御+1と回復",
+      "implemented": false
+    },
+    {
+      "id": "abyss",
+      "name": "深淵",
+      "effect": "進入不可（飛行のみ可）",
+      "implemented": false
+    },
+    {
+      "id": "market",
+      "name": "市場",
+      "effect": "ターン開始時AP+1（上限内）",
+      "implemented": false
+    },
+    {
+      "id": "tower",
+      "name": "塔",
+      "effect": "射程+2、防御+1",
+      "implemented": false
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ファンタジーボードタクティクス</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>⚔ ファンタジーボードタクティクス</h1>
+  <p class="subtitle">2Dボード＆カードゲーム ― プロトタイプ</p>
+</header>
+
+<section id="setup" class="panel">
+  <h2>デッキを選んで対戦開始</h2>
+  <div id="deckChoices" class="deck-choices"></div>
+  <div class="mode-row">
+    <label><input type="radio" name="mode" value="ai" checked> AIと対戦</label>
+    <label><input type="radio" name="mode" value="hotseat"> 2人で対戦（同じ画面）</label>
+  </div>
+  <button id="startBtn" class="gold-btn">対戦開始</button>
+  <details class="rules-box">
+    <summary>ルール（確定事項と暫定実装）</summary>
+    <ul>
+      <li>盤面は8×4。相手のリーダー（HP18）を倒すと勝利。</li>
+      <li>自分のターン開始時にAPが1増える（最大AP＝自分のターン数、上限10）。余ったAPは持ち越せない。</li>
+      <li>駒カードと地形カードは共通のコスト枠。デッキ総コスト上限は55（仮）。</li>
+      <li>召喚は自陣2列。召喚したターンは行動不可（速攻を除く）。移動は1マスごとに地形の進入AP、攻撃は1AP。</li>
+      <li>地形には防御・射程などの共通効果と、種族ごとのボーナスがある。水辺は水棲・飛行のみ進入可。</li>
+      <li>地形ダメージのタイミングは企画上未決定のため、プロトタイプでは「進入時」を既定とし、設定で変更可能。</li>
+      <li>デッキが尽きて引けないと、リーダーが疲労ダメージを受ける（暫定ルール）。</li>
+    </ul>
+  </details>
+</section>
+
+<main id="game" class="hidden">
+  <div class="status-row">
+    <div id="statusBlue" class="player-status blue"></div>
+    <div id="turnBanner" class="turn-banner"></div>
+    <div id="statusRed" class="player-status red"></div>
+  </div>
+
+  <div id="board" class="board"></div>
+
+  <div class="controls">
+    <div id="selectedInfo" class="selected-info">手札のカード、または自分の駒を選んでください</div>
+    <button id="endTurnBtn" class="gold-btn">ターン終了</button>
+    <button id="restartBtn" class="sub-btn">最初から</button>
+  </div>
+
+  <h3 id="handTitle">手札</h3>
+  <div id="hand" class="hand"></div>
+
+  <h3>ログ</h3>
+  <div id="log" class="log"></div>
+</main>
+
+<div id="winnerOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <h2 id="winnerText"></h2>
+    <button id="againBtn" class="gold-btn">もう一度遊ぶ</button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

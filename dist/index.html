@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ファンタジーボードタクティクス</title>
+<style>
+:root {
+  --navy: #16233f;
+  --navy2: #1f3157;
+  --gold: #d9b45b;
+  --gold2: #b8923f;
+  --cream: #f7ecd2;
+  --ink: #2b2118;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 16px;
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  background: linear-gradient(180deg, #241a12, #3a2a1a 40%, #241a12);
+  color: var(--cream);
+  min-height: 100vh;
+}
+.topbar { text-align: center; margin-bottom: 12px; }
+.topbar h1 { margin: 4px 0; color: var(--gold); text-shadow: 0 2px 0 #0008; font-size: clamp(20px, 4vw, 30px); }
+.subtitle { margin: 0; opacity: .85; font-size: 13px; }
+.panel {
+  max-width: 880px; margin: 0 auto; padding: 18px;
+  background: linear-gradient(180deg, var(--navy2), var(--navy));
+  border: 2px solid var(--gold); border-radius: 14px;
+  box-shadow: 0 8px 24px #000a;
+}
+.deck-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
+.deck-card {
+  padding: 12px; border: 2px solid #ffffff33; border-radius: 10px; cursor: pointer;
+  background: #ffffff10; text-align: left; color: var(--cream);
+}
+.deck-card.selected { border-color: var(--gold); background: #d9b45b26; }
+.deck-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--gold); }
+.deck-card p { margin: 2px 0; font-size: 12px; opacity: .9; }
+.mode-row { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0; }
+.gold-btn {
+  background: linear-gradient(180deg, var(--gold), var(--gold2));
+  color: #2b1d05; border: none; border-radius: 10px;
+  padding: 10px 22px; font-weight: 700; font-size: 15px; cursor: pointer;
+  box-shadow: 0 3px 0 #6e5518;
+}
+.gold-btn:active { transform: translateY(2px); box-shadow: none; }
+.sub-btn {
+  background: transparent; color: var(--cream); border: 1px solid #ffffff55;
+  border-radius: 10px; padding: 9px 16px; cursor: pointer;
+}
+.rules-box { margin-top: 14px; font-size: 13px; }
+.rules-box li { margin: 4px 0; }
+.hidden { display: none !important; }
+main { max-width: 980px; margin: 0 auto; }
+.status-row { display: flex; gap: 10px; align-items: stretch; margin-bottom: 10px; flex-wrap: wrap; }
+.player-status {
+  flex: 1; min-width: 200px; padding: 10px 12px; border-radius: 10px;
+  border: 2px solid var(--gold); background: linear-gradient(180deg, var(--navy2), var(--navy));
+  font-size: 13px;
+}
+.player-status.active { box-shadow: 0 0 0 3px var(--gold); }
+.turn-banner {
+  display: flex; align-items: center; justify-content: center; padding: 10px 16px;
+  font-weight: 700; color: var(--gold); font-size: 16px;
+}
+.hpbar { height: 10px; background: #0007; border-radius: 5px; overflow: hidden; margin: 6px 0; }
+.hpbar > div { height: 100%; background: linear-gradient(90deg, #7fb069, #b7d977); }
+.ap-gems { letter-spacing: 2px; color: #9fd8ff; }
+.board {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;
+  padding: 10px; border: 3px solid var(--gold); border-radius: 14px;
+  background: linear-gradient(180deg, #4a3421, #33240f);
+}
+.tile {
+  aspect-ratio: 1; border-radius: 8px; position: relative; cursor: pointer;
+  border: 1px solid #00000055; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(12px, 2.6vw, 20px); color: #00000088; user-select: none;
+}
+.tile.hl-move { outline: 3px solid #7fe07f; outline-offset: -3px; }
+.tile.hl-attack { outline: 3px solid #ff6b5e; outline-offset: -3px; }
+.tile.hl-place { outline: 3px solid #ffd76b; outline-offset: -3px; }
+.tile.selected { outline: 3px solid #fff; outline-offset: -3px; }
+.piece {
+  width: 78%; height: 78%; border-radius: 50%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-size: clamp(10px, 2.2vw, 16px);
+  font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000;
+  border: 2px solid #fff8; box-shadow: 0 3px 6px #0009; line-height: 1.05;
+}
+.piece.side0 { background: radial-gradient(circle at 35% 30%, #6fb3d9, #2456a6); }
+.piece.side1 { background: radial-gradient(circle at 35% 30%, #e07a6a, #a62b24); }
+.piece.leader { border-color: var(--gold); border-width: 3px; }
+.piece .php { font-size: .72em; background: #0009; padding: 0 5px; border-radius: 8px; }
+.piece .ptag { font-size: .6em; opacity: .95; }
+.controls { display: flex; gap: 10px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.selected-info { flex: 1; min-width: 220px; font-size: 13px; background: #0006; padding: 10px; border-radius: 10px; }
+.hand { display: flex; gap: 8px; flex-wrap: wrap; }
+.card {
+  width: 132px; padding: 9px; border-radius: 10px; cursor: pointer; text-align: left;
+  background: linear-gradient(180deg, #fdf6df, #ecd9a8); color: var(--ink);
+  border: 2px solid var(--gold2); font-size: 12px;
+}
+.card.selected { outline: 3px solid #fff; }
+.card.disabled { opacity: .45; }
+.card h4 { margin: 0 0 4px; font-size: 13px; }
+.card .cost { float: right; background: var(--navy); color: #9fd8ff; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.card p { margin: 3px 0; }
+.log {
+  max-height: 160px; overflow-y: auto; background: #0007; border-radius: 10px;
+  padding: 10px 12px; font-size: 12px; line-height: 1.6;
+}
+.overlay {
+  position: fixed; inset: 0; background: #000b; display: flex; align-items: center; justify-content: center; z-index: 10;
+}
+.overlay-card {
+  background: linear-gradient(180deg, var(--navy2), var(--navy)); border: 3px solid var(--gold);
+  border-radius: 16px; padding: 28px 36px; text-align: center;
+}
+h3 { color: var(--gold); margin: 14px 0 6px; }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>⚔ ファンタジーボードタクティクス</h1>
+  <p class="subtitle">2Dボード＆カードゲーム ― プロトタイプ</p>
+</header>
+
+<section id="setup" class="panel">
+  <h2>デッキを選んで対戦開始</h2>
+  <div id="deckChoices" class="deck-choices"></div>
+  <div class="mode-row">
+    <label><input type="radio" name="mode" value="ai" checked> AIと対戦</label>
+    <label><input type="radio" name="mode" value="hotseat"> 2人で対戦（同じ画面）</label>
+  </div>
+  <button id="startBtn" class="gold-btn">対戦開始</button>
+  <details class="rules-box">
+    <summary>ルール（確定事項と暫定実装）</summary>
+    <ul>
+      <li>盤面は8×4。相手のリーダー（HP18）を倒すと勝利。</li>
+      <li>自分のターン開始時にAPが1増える（最大AP＝自分のターン数、上限10）。余ったAPは持ち越せない。</li>
+      <li>駒カードと地形カードは共通のコスト枠。デッキ総コスト上限は55（仮）。</li>
+      <li>召喚は自陣2列。召喚したターンは行動不可（速攻を除く）。移動は1マスごとに地形の進入AP、攻撃は1AP。</li>
+      <li>地形には防御・射程などの共通効果と、種族ごとのボーナスがある。水辺は水棲・飛行のみ進入可。</li>
+      <li>地形ダメージのタイミングは企画上未決定のため、プロトタイプでは「進入時」を既定とし、設定で変更可能。</li>
+      <li>デッキが尽きて引けないと、リーダーが疲労ダメージを受ける（暫定ルール）。</li>
+    </ul>
+  </details>
+</section>
+
+<main id="game" class="hidden">
+  <div class="status-row">
+    <div id="statusBlue" class="player-status blue"></div>
+    <div id="turnBanner" class="turn-banner"></div>
+    <div id="statusRed" class="player-status red"></div>
+  </div>
+
+  <div id="board" class="board"></div>
+
+  <div class="controls">
+    <div id="selectedInfo" class="selected-info">手札のカード、または自分の駒を選んでください</div>
+    <button id="endTurnBtn" class="gold-btn">ターン終了</button>
+    <button id="restartBtn" class="sub-btn">最初から</button>
+  </div>
+
+  <h3 id="handTitle">手札</h3>
+  <div id="hand" class="hand"></div>
+
+  <h3>ログ</h3>
+  <div id="log" class="log"></div>
+</main>
+
+<div id="winnerOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <h2 id="winnerText"></h2>
+    <button id="againBtn" class="gold-btn">もう一度遊ぶ</button>
+  </div>
+</div>
+
+<script>
+// ゲームデータ（プロトタイプ実装分）
+// Notion企画「2Dボード＆カードゲーム企画」の確定ルールに基づく。
+// 種族20・駒40・地形24の全ロスター案は data/roster.json を参照。
+// ここでは遊べるプロトタイプ用に 8種族 / 16駒 / 8地形 を実装する。
+
+const RACES = {
+  elf:    { name: "エルフ",   mark: "森", color: "#57b06a", homeTerrain: ["forest"], desc: "森で攻撃+1、ターン開始時にHP1回復" },
+  dwarf:  { name: "ドワーフ", mark: "山", color: "#c08a3e", homeTerrain: ["mountain"], desc: "山で攻撃+1" },
+  human:  { name: "人間",     mark: "人", color: "#d9b45b", homeTerrain: [], desc: "バランス型。地形ボーナスなし" },
+  orc:    { name: "オーク",   mark: "斧", color: "#9a5fb0", homeTerrain: [], desc: "攻撃力が高い" },
+  sea:    { name: "海人",     mark: "海", color: "#4a90c2", homeTerrain: ["water"], desc: "水辺に入れる。水辺で攻撃+1" },
+  ember:  { name: "炎魔",     mark: "炎", color: "#d1603d", homeTerrain: ["lava"], desc: "溶岩ダメージを受けない。溶岩で攻撃+1" },
+  fairy:  { name: "妖精",     mark: "妖", color: "#e08bb8", homeTerrain: ["forest"], desc: "飛行。水辺・溶岩の上も移動できる" },
+  undead: { name: "亡霊",     mark: "霊", color: "#8d99ae", homeTerrain: ["swamp"], desc: "沼で攻撃+1" },
+};
+
+// trait: flying=飛行(地形制限を無視), aquatic=水棲, lavaImmune=溶岩無効,
+//        haste=速攻(召喚ターンに行動可), shield=聖盾(最初のダメージ無効), poison=毒付与
+const PIECES = {
+  elf_archer:   { name: "森の射手",       race: "elf",    cost: 2, hp: 3, atk: 2, move: 2, range: 2, traits: [] },
+  elf_guardian: { name: "樹霊の守護者",   race: "elf",    cost: 4, hp: 6, atk: 3, move: 1, range: 1, traits: ["shield"] },
+  dwarf_miner:  { name: "鉱山戦士",       race: "dwarf",  cost: 2, hp: 5, atk: 2, move: 1, range: 1, traits: [] },
+  dwarf_cannon: { name: "大砲鍛冶",       race: "dwarf",  cost: 5, hp: 6, atk: 4, move: 1, range: 2, traits: [] },
+  human_sword:  { name: "剣士",           race: "human",  cost: 2, hp: 4, atk: 3, move: 2, range: 1, traits: [] },
+  human_knight: { name: "騎士",           race: "human",  cost: 4, hp: 6, atk: 4, move: 3, range: 1, traits: ["haste"] },
+  orc_axeman:   { name: "斧兵",           race: "orc",    cost: 2, hp: 4, atk: 3, move: 2, range: 1, traits: [] },
+  orc_berserk:  { name: "狂戦士",         race: "orc",    cost: 4, hp: 5, atk: 5, move: 2, range: 1, traits: [] },
+  sea_lancer:   { name: "潮の槍兵",       race: "sea",    cost: 2, hp: 4, atk: 2, move: 2, range: 1, traits: ["aquatic"] },
+  sea_witch:    { name: "深海の魔女",     race: "sea",    cost: 4, hp: 4, atk: 3, move: 2, range: 2, traits: ["aquatic", "poison"] },
+  ember_mage:   { name: "火炎術士",       race: "ember",  cost: 3, hp: 3, atk: 3, move: 1, range: 2, traits: ["lavaImmune"] },
+  ember_golem:  { name: "熔岩ゴーレム",   race: "ember",  cost: 5, hp: 8, atk: 4, move: 1, range: 1, traits: ["lavaImmune"] },
+  fairy_sprite: { name: "花の妖精",       race: "fairy",  cost: 1, hp: 2, atk: 1, move: 3, range: 1, traits: ["flying"] },
+  fairy_queen:  { name: "夢の女王",       race: "fairy",  cost: 4, hp: 4, atk: 3, move: 2, range: 2, traits: ["flying"] },
+  undead_bone:  { name: "骸骨兵",         race: "undead", cost: 1, hp: 3, atk: 2, move: 1, range: 1, traits: [] },
+  undead_ghost: { name: "幽霊",           race: "undead", cost: 3, hp: 3, atk: 2, move: 2, range: 1, traits: ["flying", "poison"] },
+};
+
+// moveCost: そのマスへ入るのに必要なAP（null=通常は進入不可）
+// defBonus: そのマスにいる駒が受けるダメージ軽減
+const TERRAINS = {
+  plain:    { name: "平原", glyph: "・", color: "#e8d9a8", cost: 0, moveCost: 1, defBonus: 0, desc: "効果なし" },
+  forest:   { name: "森",   glyph: "木", color: "#7fb069", cost: 1, moveCost: 1, defBonus: 1, desc: "防御+1。エルフ・妖精は攻撃+1、エルフはターン開始時HP1回復" },
+  mountain: { name: "山",   glyph: "山", color: "#b08968", cost: 2, moveCost: 2, defBonus: 1, desc: "防御+1、進入AP2。ドワーフは攻撃+1" },
+  water:    { name: "水辺", glyph: "水", color: "#6fb3d9", cost: 1, moveCost: null, defBonus: 0, desc: "水棲・飛行のみ進入可。海人は攻撃+1、ターン開始時HP1回復" },
+  lava:     { name: "溶岩", glyph: "溶", color: "#e07a4a", cost: 2, moveCost: 1, defBonus: 0, desc: "進入時に2ダメージ（タイミングは設定で変更可）。炎魔は無効・攻撃+1" },
+  swamp:    { name: "沼",   glyph: "沼", color: "#8a9a5b", cost: 1, moveCost: 2, defBonus: 0, desc: "進入AP2、攻撃-1。亡霊は攻撃+1（相殺）" },
+  ruins:    { name: "遺跡", glyph: "遺", color: "#c9b8a3", cost: 2, moveCost: 1, defBonus: 0, desc: "射程+1" },
+  snow:     { name: "雪原", glyph: "雪", color: "#eef4f8", cost: 1, moveCost: 2, defBonus: 0, desc: "進入AP2" },
+};
+
+// サンプルデッキ4種。駒カードと地形カードは共通のコスト枠（総コスト上限55・仮）で数える。
+const DECKS = {
+  forest: {
+    name: "森のエルフデッキ",
+    cards: ["elf_archer","elf_archer","elf_guardian","fairy_sprite","fairy_sprite","fairy_queen","human_sword","human_knight","elf_archer","fairy_sprite",
+            "forest","forest","forest","ruins"],
+  },
+  mountain: {
+    name: "山のドワーフデッキ",
+    cards: ["dwarf_miner","dwarf_miner","dwarf_cannon","human_sword","human_knight","orc_axeman","dwarf_miner","human_sword","orc_berserk","dwarf_cannon",
+            "mountain","mountain","ruins","forest"],
+  },
+  sea: {
+    name: "海と亡霊デッキ",
+    cards: ["sea_lancer","sea_lancer","sea_witch","undead_bone","undead_bone","undead_ghost","fairy_sprite","sea_lancer","undead_ghost","sea_witch",
+            "water","water","swamp","swamp"],
+  },
+  ember: {
+    name: "炎のオークデッキ",
+    cards: ["orc_axeman","orc_axeman","orc_berserk","ember_mage","ember_golem","undead_bone","orc_axeman","ember_mage","undead_ghost","orc_berserk",
+            "lava","lava","swamp","ruins"],
+  },
+};
+
+function cardCost(cardId) {
+  if (PIECES[cardId]) return PIECES[cardId].cost;
+  if (TERRAINS[cardId]) return TERRAINS[cardId].cost;
+  throw new Error("unknown card: " + cardId);
+}
+function deckTotalCost(deckId) {
+  return DECKS[deckId].cards.reduce((s, c) => s + cardCost(c), 0);
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { RACES, PIECES, TERRAINS, DECKS, cardCost, deckTotalCost };
+}
+
+</script>
+<script>
+// ゲームエンジン（純粋ロジック。UIとNodeテストの両方から使う）
+//
+// 確定ルール（Notion企画より）:
+// - 2D・真上視点のボード 8x4、交互ターン
+// - 自分のターン開始時にAPが1増える（最大AP=自分のターン数、上限10）
+// - 未使用APは持ち越せない（毎ターン全回復し、余りは消える）
+// - 地形には種族ボーナスと、種族に依存しない地形効果がある
+// - 移動・通行には制限がある
+// - 駒と地形は共通のコスト枠（デッキ総コスト上限55・仮）
+//
+// 未決定事項のプロトタイプ実装（設計書に明記。設定で変更可能）:
+// - 地形ダメージのタイミング: RULES.terrainDamageTiming（既定 "entry"）
+// - 攻撃範囲・移動、撃破処理、効果の優先順位: 下記の暫定ルール
+
+const RULES = {
+  boardW: 8,
+  boardH: 4,
+  apCap: 10,
+  deckCostCap: 55,
+  leaderHp: 18,
+  terrainDamageTiming: "entry", // "entry" | "end" | "both"（Notionでは未決定）
+  lavaDamage: 2,
+  poisonDamage: 1,
+  poisonTurns: 2,
+  startHand: 4,
+};
+
+let _data = null;
+function setData(d) { _data = d; }
+function data() {
+  if (_data) return _data;
+  if (typeof module !== "undefined" && module.exports) { _data = require("./data.js"); return _data; }
+  _data = { RACES, PIECES, TERRAINS, DECKS, cardCost, deckTotalCost };
+  return _data;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(arr, rand) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function createGame(deckA, deckB, seed = 1) {
+  const { DECKS } = data();
+  const rand = mulberry32(seed);
+  const tiles = [];
+  for (let y = 0; y < RULES.boardH; y++)
+    for (let x = 0; x < RULES.boardW; x++)
+      tiles.push({ x, y, terrain: "plain", piece: null });
+
+  const mkPlayer = (deckId, side) => ({
+    deckId, side,
+    deck: shuffle(DECKS[deckId].cards, rand),
+    hand: [], ap: 0, maxAp: 0, turnCount: 0, fatigue: 0,
+    leader: { hp: RULES.leaderHp, maxHp: RULES.leaderHp },
+  });
+  const state = {
+    tiles, players: [mkPlayer(deckA, 0), mkPlayer(deckB, 1)],
+    current: 0, winner: null, log: [], rand,
+  };
+  // リーダーは盤面の駒として置く（移動不可・射程1・攻撃3）
+  placeLeader(state, 0, 0, 1);
+  placeLeader(state, 1, RULES.boardW - 1, 2);
+  for (const p of state.players)
+    for (let i = 0; i < RULES.startHand; i++) drawCard(state, p.side);
+  startTurn(state, 0);
+  return state;
+}
+
+function tileAt(state, x, y) {
+  if (x < 0 || y < 0 || x >= RULES.boardW || y >= RULES.boardH) return null;
+  return state.tiles[y * RULES.boardW + x];
+}
+
+function placeLeader(state, side, x, y) {
+  const t = tileAt(state, x, y);
+  t.piece = {
+    id: "leader" + side, pieceId: null, side, isLeader: true,
+    name: side === 0 ? "青のリーダー" : "赤のリーダー",
+    race: null, hp: RULES.leaderHp, maxHp: RULES.leaderHp,
+    atk: 3, move: 1, range: 1, traits: [],
+    x, y, movesLeft: 1, attacked: false, summonedThisTurn: false,
+    poison: 0, shieldUsed: false,
+  };
+}
+
+function drawCard(state, side) {
+  const p = state.players[side];
+  if (p.deck.length === 0) return null;
+  const c = p.deck.pop();
+  p.hand.push(c);
+  return c;
+}
+
+function log(state, msg) { state.log.push(msg); }
+
+function startTurn(state, side) {
+  state.current = side;
+  const p = state.players[side];
+  p.turnCount += 1;
+  p.maxAp = Math.min(p.turnCount, RULES.apCap);
+  p.ap = p.maxAp; // 未使用分は持ち越さない（毎ターンこの値にリセット）
+  // 効果の処理順（暫定）: AP回復 → 毒 → 地形回復 → ドロー
+  for (const t of state.tiles) {
+    const pc = t.piece;
+    if (!pc || pc.side !== side) continue;
+    pc.movesLeft = pc.move;
+    pc.attacked = false;
+    pc.summonedThisTurn = false;
+    if (pc.poison > 0) {
+      pc.poison -= 1;
+      damagePiece(state, pc, RULES.poisonDamage, "毒");
+      if (state.winner !== null) return;
+    }
+    if (pc.hp > 0 && terrainHeals(pc, t.terrain)) {
+      pc.hp = Math.min(pc.maxHp, pc.hp + 1);
+    }
+  }
+  const drawn = drawCard(state, side);
+  if (!drawn) {
+    // デッキ切れ（暫定ルール）: 引けないたびにリーダーが疲労ダメージを受ける
+    p.fatigue += 1;
+    const leader = state.tiles.find((t) => t.piece && t.piece.isLeader && t.piece.side === side).piece;
+    damagePiece(state, leader, p.fatigue, "疲労");
+    if (state.winner !== null) return;
+  }
+  log(state, (side === 0 ? "青" : "赤") + "のターン" + p.turnCount + "（AP " + p.ap + "）");
+}
+
+function terrainHeals(piece, terrainId) {
+  if (piece.race === "elf" && terrainId === "forest") return true;
+  if (piece.race === "sea" && terrainId === "water") return true;
+  return false;
+}
+
+function endTurn(state) {
+  if (state.winner !== null) return;
+  const side = state.current;
+  if (RULES.terrainDamageTiming === "end" || RULES.terrainDamageTiming === "both") {
+    for (const t of state.tiles) {
+      const pc = t.piece;
+      if (pc && pc.side === side && t.terrain === "lava") applyLava(state, pc);
+    }
+    if (state.winner !== null) return;
+  }
+  startTurn(state, 1 - side);
+}
+
+function applyLava(state, piece) {
+  if (piece.traits.includes("lavaImmune") || piece.traits.includes("flying")) return;
+  damagePiece(state, piece, RULES.lavaDamage, "溶岩");
+}
+
+function raceAtkBonus(piece, terrainId) {
+  const { RACES } = data();
+  if (!piece.race) return 0;
+  let b = 0;
+  if (RACES[piece.race].homeTerrain.includes(terrainId)) b += 1;
+  if (terrainId === "swamp" && piece.race !== "undead") b -= 1;
+  return b;
+}
+
+function effectiveAtk(state, piece) {
+  const t = tileAt(state, piece.x, piece.y);
+  return Math.max(0, piece.atk + raceAtkBonus(piece, t.terrain));
+}
+function effectiveRange(state, piece) {
+  const t = tileAt(state, piece.x, piece.y);
+  return piece.range + (t.terrain === "ruins" ? 1 : 0);
+}
+function defenseBonus(state, piece) {
+  const { TERRAINS } = data();
+  const t = tileAt(state, piece.x, piece.y);
+  return TERRAINS[t.terrain].defBonus;
+}
+
+function damagePiece(state, piece, raw, source) {
+  if (piece.hp <= 0) return;
+  let dmg = raw;
+  if (piece.traits.includes("shield") && !piece.shieldUsed) {
+    piece.shieldUsed = true;
+    log(state, piece.name + "は聖盾で" + source + "を防いだ");
+    return;
+  }
+  piece.hp -= dmg;
+  log(state, piece.name + "に" + dmg + "ダメージ（" + source + "）残りHP" + Math.max(0, piece.hp));
+  if (piece.hp <= 0) killPiece(state, piece);
+}
+
+function killPiece(state, piece) {
+  const t = tileAt(state, piece.x, piece.y);
+  if (t && t.piece === piece) t.piece = null;
+  log(state, piece.name + "は倒れた");
+  if (piece.isLeader) {
+    state.winner = 1 - piece.side;
+    log(state, (state.winner === 0 ? "青" : "赤") + "の勝利！");
+  }
+}
+
+function canEnter(piece, terrainId) {
+  const { TERRAINS } = data();
+  if (piece.traits.includes("flying")) return true;
+  if (terrainId === "water") return piece.traits.includes("aquatic");
+  return TERRAINS[terrainId].moveCost !== null;
+}
+function enterCost(piece, terrainId) {
+  const { TERRAINS } = data();
+  if (piece.traits.includes("flying")) return 1;
+  return TERRAINS[terrainId].moveCost;
+}
+
+function summonZone(side) {
+  return side === 0 ? [0, 1] : [RULES.boardW - 2, RULES.boardW - 1];
+}
+
+function legalSummons(state, side, cardId) {
+  const out = [];
+  for (const t of state.tiles) {
+    if (!summonZone(side).includes(t.x) || t.piece) continue;
+    const { PIECES } = data();
+    const probe = { traits: PIECES[cardId].traits };
+    if (canEnter(probe, t.terrain)) out.push(t);
+  }
+  return out;
+}
+
+function summon(state, side, handIndex, x, y) {
+  const { PIECES, cardCost } = data();
+  const p = state.players[side];
+  const cardId = p.hand[handIndex];
+  if (!cardId || !PIECES[cardId]) return { ok: false, reason: "駒カードではありません" };
+  const cost = cardCost(cardId);
+  if (p.ap < cost) return { ok: false, reason: "AP不足" };
+  const t = tileAt(state, x, y);
+  if (!t || t.piece) return { ok: false, reason: "そのマスには召喚できません" };
+  if (!legalSummons(state, side, cardId).includes(t)) return { ok: false, reason: "召喚エリア外か、進入できない地形です" };
+  p.ap -= cost;
+  p.hand.splice(handIndex, 1);
+  const def = PIECES[cardId];
+  const piece = {
+    id: cardId + "_" + Math.floor(state.rand() * 1e9), pieceId: cardId, side, isLeader: false,
+    name: def.name, race: def.race, hp: def.hp, maxHp: def.hp,
+    atk: def.atk, move: def.move, range: def.range, traits: def.traits.slice(),
+    x, y, movesLeft: def.traits.includes("haste") ? def.move : 0,
+    attacked: !def.traits.includes("haste"), summonedThisTurn: true,
+    poison: 0, shieldUsed: false,
+  };
+  t.piece = piece;
+  log(state, (side === 0 ? "青" : "赤") + "が" + def.name + "を召喚");
+  if (t.terrain === "lava" && (RULES.terrainDamageTiming === "entry" || RULES.terrainDamageTiming === "both"))
+    applyLava(state, piece);
+  return { ok: true, piece };
+}
+
+function placeTerrain(state, side, handIndex, x, y) {
+  const { TERRAINS, cardCost } = data();
+  const p = state.players[side];
+  const cardId = p.hand[handIndex];
+  if (!cardId || !TERRAINS[cardId] || cardId === "plain") return { ok: false, reason: "地形カードではありません" };
+  const cost = cardCost(cardId);
+  if (p.ap < cost) return { ok: false, reason: "AP不足" };
+  const t = tileAt(state, x, y);
+  if (!t) return { ok: false, reason: "盤面外です" };
+  if (t.piece && t.piece.isLeader) return { ok: false, reason: "リーダーのマスには置けません" };
+  if (t.piece && !canEnter(t.piece, cardId)) return { ok: false, reason: "その駒はこの地形に立てません" };
+  p.ap -= cost;
+  p.hand.splice(handIndex, 1);
+  t.terrain = cardId;
+  log(state, (side === 0 ? "青" : "赤") + "が" + TERRAINS[cardId].name + "を配置");
+  if (t.piece && cardId === "lava" && (RULES.terrainDamageTiming === "entry" || RULES.terrainDamageTiming === "both"))
+    applyLava(state, t.piece);
+  return { ok: true };
+}
+
+function legalMoves(state, piece) {
+  const out = [];
+  if (piece.movesLeft <= 0) return out;
+  const p = state.players[piece.side];
+  for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+    const t = tileAt(state, piece.x + dx, piece.y + dy);
+    if (!t || t.piece) continue;
+    if (!canEnter(piece, t.terrain)) continue;
+    if (p.ap < enterCost(piece, t.terrain)) continue;
+    out.push(t);
+  }
+  return out;
+}
+
+function movePiece(state, piece, x, y) {
+  const t = tileAt(state, x, y);
+  if (!t || !legalMoves(state, piece).includes(t)) return { ok: false, reason: "移動できません" };
+  const p = state.players[piece.side];
+  p.ap -= enterCost(piece, t.terrain);
+  piece.movesLeft -= 1;
+  tileAt(state, piece.x, piece.y).piece = null;
+  piece.x = x; piece.y = y; t.piece = piece;
+  if (t.terrain === "lava" && (RULES.terrainDamageTiming === "entry" || RULES.terrainDamageTiming === "both"))
+    applyLava(state, piece);
+  return { ok: true };
+}
+
+function legalAttacks(state, piece) {
+  const out = [];
+  if (piece.attacked) return out;
+  const p = state.players[piece.side];
+  if (p.ap < 1) return out;
+  const range = effectiveRange(state, piece);
+  for (const t of state.tiles) {
+    if (!t.piece || t.piece.side === piece.side) continue;
+    const dist = Math.abs(t.x - piece.x) + Math.abs(t.y - piece.y);
+    if (dist <= range) out.push(t.piece);
+  }
+  return out;
+}
+
+function attack(state, piece, target) {
+  if (!legalAttacks(state, piece).includes(target)) return { ok: false, reason: "攻撃できません" };
+  const p = state.players[piece.side];
+  p.ap -= 1;
+  piece.attacked = true;
+  const dmg = Math.max(1, effectiveAtk(state, piece) - defenseBonus(state, target));
+  log(state, piece.name + "が" + target.name + "を攻撃");
+  damagePiece(state, target, dmg, "攻撃");
+  if (target.hp > 0 && piece.traits.includes("poison")) {
+    target.poison = RULES.poisonTurns;
+    log(state, target.name + "は毒を受けた");
+  }
+  return { ok: true };
+}
+
+// --- 簡易AI（対戦相手） ---
+function aiTakeTurn(state, side) {
+  const { PIECES, TERRAINS, cardCost } = data();
+  const p = state.players[side];
+  let guard = 0;
+  while (state.winner === null && guard++ < 60) {
+    // 1) 攻撃できる駒は攻撃する（倒せる相手 > リーダー > HPの低い相手）
+    let acted = false;
+    for (const t of state.tiles) {
+      const pc = t.piece;
+      if (!pc || pc.side !== side) continue;
+      const targets = legalAttacks(state, pc);
+      if (!targets.length) continue;
+      targets.sort((a, b) => {
+        const score = (x) => (x.hp <= effectiveAtk(state, pc) ? 0 : x.isLeader ? 1 : 2) * 100 + x.hp;
+        return score(a) - score(b);
+      });
+      attack(state, pc, targets[0]);
+      acted = true;
+      if (state.winner !== null) return;
+    }
+    if (acted) continue;
+    // 2) 召喚できる中で一番コストの高い駒を出す
+    let best = -1, bestCost = -1;
+    p.hand.forEach((c, i) => {
+      if (PIECES[c] && cardCost(c) <= p.ap && cardCost(c) > bestCost && legalSummons(state, side, c).length) {
+        best = i; bestCost = cardCost(c);
+      }
+    });
+    if (best >= 0) {
+      const spots = legalSummons(state, side, p.hand[best]);
+      spots.sort((a, b) => (side === 0 ? b.x - a.x : a.x - b.x));
+      summon(state, side, best, spots[0].x, spots[0].y);
+      continue;
+    }
+    // 3) たまに地形を置く（自軍の駒がいる平原マス）
+    const tIdx = p.hand.findIndex((c) => TERRAINS[c] && c !== "plain" && cardCost(c) <= p.ap);
+    if (tIdx >= 0 && p.ap >= 3) {
+      const mine = state.tiles.find((t) => t.piece && t.piece.side === side && !t.piece.isLeader && t.terrain === "plain" && canEnter(t.piece, p.hand[tIdx]));
+      if (mine) { placeTerrain(state, side, tIdx, mine.x, mine.y); continue; }
+    }
+    // 4) 敵リーダーへ近づく移動
+    let moved = false;
+    for (const t of state.tiles) {
+      const pc = t.piece;
+      if (!pc || pc.side !== side) continue;
+      const moves = legalMoves(state, pc);
+      if (!moves.length) continue;
+      const enemyLeader = state.tiles.find((x) => x.piece && x.piece.isLeader && x.piece.side !== side).piece;
+      moves.sort((a, b) =>
+        (Math.abs(a.x - enemyLeader.x) + Math.abs(a.y - enemyLeader.y)) -
+        (Math.abs(b.x - enemyLeader.x) + Math.abs(b.y - enemyLeader.y)));
+      const before = Math.abs(pc.x - enemyLeader.x) + Math.abs(pc.y - enemyLeader.y);
+      const after = Math.abs(moves[0].x - enemyLeader.x) + Math.abs(moves[0].y - enemyLeader.y);
+      if (after < before || legalAttacks(state, pc).length === 0) {
+        movePiece(state, pc, moves[0].x, moves[0].y);
+        moved = true;
+        if (state.winner !== null) return;
+        break;
+      }
+    }
+    if (!moved) break;
+  }
+  endTurn(state);
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    RULES, setData, createGame, tileAt, startTurn, endTurn, summon, placeTerrain,
+    legalSummons, legalMoves, movePiece, legalAttacks, attack, aiTakeTurn,
+    effectiveAtk, effectiveRange, defenseBonus, canEnter, enterCost,
+  };
+}
+
+</script>
+<script>
+// UI（エンジンの状態を描画し、クリック操作をエンジンへ渡す）
+let state = null;
+let mode = "ai";
+let selectedDeck = "forest";
+let selectedHand = -1;
+let selectedPiece = null;
+let aiBusy = false;
+
+const $ = (id) => document.getElementById(id);
+const sideName = (s) => (s === 0 ? "青" : "赤");
+
+function deckSummary(deckId) {
+  const counts = {};
+  for (const c of DECKS[deckId].cards) counts[c] = (counts[c] || 0) + 1;
+  return Object.entries(counts)
+    .map(([c, n]) => (PIECES[c] ? PIECES[c].name : TERRAINS[c].name) + "×" + n)
+    .join("、");
+}
+
+function renderDeckChoices() {
+  const box = $("deckChoices");
+  box.innerHTML = "";
+  for (const [id, deck] of Object.entries(DECKS)) {
+    const b = document.createElement("button");
+    b.className = "deck-card" + (id === selectedDeck ? " selected" : "");
+    b.innerHTML = "<h3>" + deck.name + "</h3><p>総コスト " + deckTotalCost(id) + " / " + RULES.deckCostCap + "</p><p>" + deckSummary(id) + "</p>";
+    b.onclick = () => { selectedDeck = id; renderDeckChoices(); };
+    box.appendChild(b);
+  }
+}
+
+function startGame() {
+  mode = document.querySelector('input[name="mode"]:checked').value;
+  const deckIds = Object.keys(DECKS).filter((d) => d !== selectedDeck);
+  const aiDeck = deckIds[Math.floor(Math.random() * deckIds.length)];
+  state = createGame(selectedDeck, mode === "ai" ? aiDeck : "ember", Date.now() % 100000);
+  selectedHand = -1; selectedPiece = null; aiBusy = false;
+  $("setup").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("winnerOverlay").classList.add("hidden");
+  render();
+}
+
+function humanTurn() {
+  return mode === "hotseat" || state.current === 0;
+}
+
+function leaderOf(side) {
+  return state.tiles.find((t) => t.piece && t.piece.isLeader && t.piece.side === side).piece;
+}
+
+function renderStatus() {
+  for (const side of [0, 1]) {
+    const el = side === 0 ? $("statusBlue") : $("statusRed");
+    const p = state.players[side];
+    const leader = leaderOf(side);
+    const gems = "●".repeat(p.ap) + "○".repeat(Math.max(0, p.maxAp - p.ap));
+    el.className = "player-status " + (side === 0 ? "blue" : "red") + (state.current === side ? " active" : "");
+    el.innerHTML =
+      "<b>" + sideName(side) + "</b>（" + DECKS[p.deckId].name + "） リーダーHP " + Math.max(0, leader.hp) + "/" + leader.maxHp +
+      '<div class="hpbar"><div style="width:' + Math.max(0, (leader.hp / leader.maxHp) * 100) + '%"></div></div>' +
+      'AP <span class="ap-gems">' + gems + "</span> " + p.ap + "/" + p.maxAp +
+      "　手札" + p.hand.length + "　山札" + p.deck.length;
+  }
+  $("turnBanner").textContent = state.winner !== null
+    ? sideName(state.winner) + "の勝利！"
+    : sideName(state.current) + "のターン" + state.players[state.current].turnCount;
+}
+
+function highlights() {
+  const move = new Set(), attack = new Set(), place = new Set();
+  if (!humanTurn() || state.winner !== null) return { move, attack, place };
+  const side = state.current;
+  if (selectedHand >= 0) {
+    const cardId = state.players[side].hand[selectedHand];
+    if (PIECES[cardId]) {
+      for (const t of legalSummons(state, side, cardId)) place.add(t.x + "," + t.y);
+    } else if (TERRAINS[cardId]) {
+      for (const t of state.tiles) {
+        if (t.piece && t.piece.isLeader) continue;
+        if (t.piece && !canEnter(t.piece, cardId)) continue;
+        place.add(t.x + "," + t.y);
+      }
+    }
+  }
+  if (selectedPiece) {
+    for (const t of legalMoves(state, selectedPiece)) move.add(t.x + "," + t.y);
+    for (const pc of legalAttacks(state, selectedPiece)) attack.add(pc.x + "," + pc.y);
+  }
+  return { move, attack, place };
+}
+
+function renderBoard() {
+  const board = $("board");
+  board.innerHTML = "";
+  const hl = highlights();
+  for (const t of state.tiles) {
+    const d = document.createElement("div");
+    d.className = "tile";
+    d.style.background = TERRAINS[t.terrain].color;
+    d.title = TERRAINS[t.terrain].name + "：" + TERRAINS[t.terrain].desc;
+    const key = t.x + "," + t.y;
+    if (hl.move.has(key)) d.classList.add("hl-move");
+    if (hl.attack.has(key)) d.classList.add("hl-attack");
+    if (hl.place.has(key)) d.classList.add("hl-place");
+    if (selectedPiece && selectedPiece.x === t.x && selectedPiece.y === t.y) d.classList.add("selected");
+    if (t.piece) {
+      const pc = t.piece;
+      const pd = document.createElement("div");
+      pd.className = "piece side" + pc.side + (pc.isLeader ? " leader" : "");
+      const mark = pc.isLeader ? "王" : RACES[pc.race].mark;
+      pd.innerHTML = "<span>" + mark + "</span><span class='php'>HP" + Math.max(0, pc.hp) + "</span>" +
+        (pc.poison > 0 ? "<span class='ptag'>毒</span>" : "");
+      pd.title = pieceInfo(pc);
+      d.appendChild(pd);
+    } else {
+      d.textContent = TERRAINS[t.terrain].glyph;
+    }
+    d.onclick = () => onTileClick(t);
+    board.appendChild(d);
+  }
+}
+
+function pieceInfo(pc) {
+  const t = tileAt(state, pc.x, pc.y);
+  let s = pc.name + " HP" + Math.max(0, pc.hp) + "/" + pc.maxHp +
+    " 攻撃" + effectiveAtk(state, pc) + " 射程" + effectiveRange(state, pc) +
+    " 移動残り" + pc.movesLeft + " 地形:" + TERRAINS[t.terrain].name;
+  if (pc.race) s += "（" + RACES[pc.race].name + "：" + RACES[pc.race].desc + "）";
+  if (pc.traits.length) s += " 特性:" + pc.traits.join(",");
+  return s;
+}
+
+function renderHand() {
+  const side = state.current;
+  const p = state.players[side];
+  $("handTitle").textContent = sideName(side) + "の手札" + (mode === "ai" && side === 1 ? "（AI）" : "");
+  const hand = $("hand");
+  hand.innerHTML = "";
+  p.hand.forEach((cardId, i) => {
+    const c = document.createElement("button");
+    const cost = cardCost(cardId);
+    c.className = "card" + (i === selectedHand ? " selected" : "") + (cost > p.ap ? " disabled" : "");
+    if (PIECES[cardId]) {
+      const d = PIECES[cardId];
+      c.innerHTML = '<span class="cost">' + cost + "</span><h4>" + d.name + "</h4><p>" +
+        RACES[d.race].name + " HP" + d.hp + " 攻" + d.atk + " 移" + d.move + " 射" + d.range + "</p><p>" +
+        RACES[d.race].desc + (d.traits.length ? " 特性:" + d.traits.join(",") : "") + "</p>";
+    } else {
+      const d = TERRAINS[cardId];
+      c.innerHTML = '<span class="cost">' + cost + "</span><h4>地形：" + d.name + "</h4><p>" + d.desc + "</p>";
+    }
+    c.onclick = () => {
+      if (!humanTurn() || aiBusy) return;
+      selectedHand = selectedHand === i ? -1 : i;
+      selectedPiece = null;
+      updateInfo();
+      render();
+    };
+    hand.appendChild(c);
+  });
+  if (!p.hand.length) hand.innerHTML = "<p>手札なし</p>";
+}
+
+function updateInfo() {
+  const info = $("selectedInfo");
+  if (state.winner !== null) { info.textContent = sideName(state.winner) + "の勝利！"; return; }
+  if (!humanTurn()) { info.textContent = "AIが考え中…"; return; }
+  if (selectedHand >= 0) {
+    const cardId = state.players[state.current].hand[selectedHand];
+    info.textContent = PIECES[cardId]
+      ? PIECES[cardId].name + "：光っている自陣マスをクリックして召喚（AP" + cardCost(cardId) + "）"
+      : "地形「" + TERRAINS[cardId].name + "」：置きたいマスをクリック（AP" + cardCost(cardId) + "）";
+    return;
+  }
+  if (selectedPiece) {
+    info.textContent = pieceInfo(selectedPiece) + " ／ 緑＝移動先、赤＝攻撃先";
+    return;
+  }
+  info.textContent = "手札のカード、または自分の駒を選んでください";
+}
+
+function renderLog() {
+  const logEl = $("log");
+  logEl.innerHTML = state.log.slice(-40).map((l) => "<div>" + l + "</div>").join("");
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function render() {
+  renderStatus();
+  renderBoard();
+  renderHand();
+  renderLog();
+  updateInfo();
+  $("endTurnBtn").disabled = !humanTurn() || aiBusy || state.winner !== null;
+  if (state.winner !== null) {
+    $("winnerText").textContent = sideName(state.winner) + "の勝利！";
+    $("winnerOverlay").classList.remove("hidden");
+  }
+}
+
+function onTileClick(t) {
+  if (!humanTurn() || aiBusy || state.winner !== null) return;
+  const side = state.current;
+  // カード使用
+  if (selectedHand >= 0) {
+    const cardId = state.players[side].hand[selectedHand];
+    const r = PIECES[cardId]
+      ? summon(state, side, selectedHand, t.x, t.y)
+      : placeTerrain(state, side, selectedHand, t.x, t.y);
+    if (r.ok) { selectedHand = -1; }
+    else { $("selectedInfo").textContent = r.reason; return; }
+    render();
+    return;
+  }
+  // 選択中の駒で移動・攻撃
+  if (selectedPiece) {
+    if (t.piece && t.piece.side !== side) {
+      const r = attack(state, selectedPiece, t.piece);
+      if (r.ok) { if (selectedPiece.hp <= 0) selectedPiece = null; render(); return; }
+    }
+    const r = movePiece(state, selectedPiece, t.x, t.y);
+    if (r.ok) {
+      if (selectedPiece.hp <= 0) selectedPiece = null;
+      render();
+      return;
+    }
+  }
+  // 駒の選択
+  if (t.piece && t.piece.side === side) {
+    selectedPiece = t.piece;
+  } else {
+    selectedPiece = null;
+    if (t.piece) $("selectedInfo").textContent = pieceInfo(t.piece);
+  }
+  render();
+}
+
+function onEndTurn() {
+  if (!humanTurn() || aiBusy || state.winner !== null) return;
+  selectedHand = -1; selectedPiece = null;
+  endTurn(state);
+  render();
+  if (mode === "ai" && state.current === 1 && state.winner === null) {
+    aiBusy = true;
+    render();
+    setTimeout(() => {
+      aiTakeTurn(state, 1);
+      aiBusy = false;
+      render();
+    }, 600);
+  }
+}
+
+$("startBtn").onclick = startGame;
+$("endTurnBtn").onclick = onEndTurn;
+$("restartBtn").onclick = () => {
+  $("game").classList.add("hidden");
+  $("setup").classList.remove("hidden");
+};
+$("againBtn").onclick = () => {
+  $("winnerOverlay").classList.add("hidden");
+  $("game").classList.add("hidden");
+  $("setup").classList.remove("hidden");
+};
+renderDeckChoices();
+
+</script>
+</body>
+</html>
