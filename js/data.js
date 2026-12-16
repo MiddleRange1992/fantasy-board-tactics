@@ -48,27 +48,30 @@ const TERRAINS = {
   snow:     { name: "雪原", glyph: "雪", color: "#eef4f8", cost: 1, moveCost: 2, defBonus: 0, desc: "進入AP2" },
 };
 
-// サンプルデッキ4種。駒カードと地形カードは共通のコスト枠（総コスト上限55・仮）で数える。
+// サンプルデッキ4種（2026-12-16 Notion更新を反映）。
+// 各デッキは「駒5体」と「ボード構築用の地形カード」で構成され、
+// 駒と地形は共通のコスト枠（総コスト上限55・仮）で数える。
+// 対戦開始時、5体の駒は最初から盤面上に配置されている（召喚方式ではない）。
 const DECKS = {
   forest: {
     name: "森のエルフデッキ",
-    cards: ["elf_archer","elf_archer","elf_guardian","fairy_sprite","fairy_sprite","fairy_queen","human_sword","human_knight","elf_archer","fairy_sprite",
-            "forest","forest","forest","ruins"],
+    pieces: ["elf_guardian", "elf_archer", "fairy_queen", "human_knight", "fairy_sprite"],
+    terrains: ["forest", "forest", "forest", "forest", "forest", "forest", "ruins", "ruins"],
   },
   mountain: {
     name: "山のドワーフデッキ",
-    cards: ["dwarf_miner","dwarf_miner","dwarf_cannon","human_sword","human_knight","orc_axeman","dwarf_miner","human_sword","orc_berserk","dwarf_cannon",
-            "mountain","mountain","ruins","forest"],
+    pieces: ["dwarf_cannon", "dwarf_miner", "human_knight", "orc_berserk", "dwarf_miner"],
+    terrains: ["mountain", "mountain", "mountain", "mountain", "ruins", "ruins", "forest", "forest"],
   },
   sea: {
     name: "海と亡霊デッキ",
-    cards: ["sea_lancer","sea_lancer","sea_witch","undead_bone","undead_bone","undead_ghost","fairy_sprite","sea_lancer","undead_ghost","sea_witch",
-            "water","water","swamp","swamp"],
+    pieces: ["sea_witch", "sea_lancer", "undead_ghost", "fairy_queen", "undead_bone"],
+    terrains: ["water", "water", "water", "water", "swamp", "swamp", "swamp", "ruins"],
   },
   ember: {
     name: "炎のオークデッキ",
-    cards: ["orc_axeman","orc_axeman","orc_berserk","ember_mage","ember_golem","undead_bone","orc_axeman","ember_mage","undead_ghost","orc_berserk",
-            "lava","lava","swamp","ruins"],
+    pieces: ["ember_golem", "ember_mage", "orc_berserk", "orc_axeman", "undead_ghost"],
+    terrains: ["lava", "lava", "lava", "swamp", "swamp", "ruins", "mountain", "snow"],
   },
 };
 
@@ -78,7 +81,8 @@ function cardCost(cardId) {
   throw new Error("unknown card: " + cardId);
 }
 function deckTotalCost(deckId) {
-  return DECKS[deckId].cards.reduce((s, c) => s + cardCost(c), 0);
+  const d = DECKS[deckId];
+  return d.pieces.concat(d.terrains).reduce((s, c) => s + cardCost(c), 0);
 }
 
 if (typeof module !== "undefined" && module.exports) {

@@ -111,3 +111,18 @@ main { max-width: 980px; margin: 0 auto; }
   border-radius: 16px; padding: 28px 36px; text-align: center;
 }
 h3 { color: var(--gold); margin: 14px 0 6px; }
+.build-help, .build-note, .build-status { font-size: 13px; opacity: .92; }
+.build-layout { display: grid; grid-template-columns: minmax(280px, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .build-layout { grid-template-columns: 1fr; } }
+.build-board { grid-template-columns: repeat(8, 1fr); }
+.battle-board { max-width: 640px; margin: 0 auto; }
+.tile.center-line { box-shadow: inset 0 -3px 0 #00000055; }
+.palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.pal-btn {
+  background: linear-gradient(180deg, #fdf6df, #ecd9a8); color: var(--ink);
+  border: 2px solid var(--gold2); border-radius: 8px; padding: 6px 10px;
+  font-size: 12px; cursor: pointer;
+}
+.pal-btn.selected { outline: 3px solid #fff; }
+.build-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.build-actions .gold-btn:disabled { opacity: .45; cursor: default; }

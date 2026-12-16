@@ -9,29 +9,51 @@
 <body>
 <header class="topbar">
   <h1>⚔ ファンタジーボードタクティクス</h1>
-  <p class="subtitle">2Dボード＆カードゲーム ― プロトタイプ</p>
+  <p class="subtitle">2Dボード＆カードゲーム ― 自分の8×4ボードを構築して対戦</p>
 </header>
 
 <section id="setup" class="panel">
-  <h2>デッキを選んで対戦開始</h2>
+  <h2>デッキを選んでボード構築へ</h2>
   <div id="deckChoices" class="deck-choices"></div>
   <div class="mode-row">
     <label><input type="radio" name="mode" value="ai" checked> AIと対戦</label>
     <label><input type="radio" name="mode" value="hotseat"> 2人で対戦（同じ画面）</label>
   </div>
-  <button id="startBtn" class="gold-btn">対戦開始</button>
+  <button id="startBtn" class="gold-btn">ボード構築へ</button>
   <details class="rules-box">
     <summary>ルール（確定事項と暫定実装）</summary>
     <ul>
-      <li>盤面は8×4。相手のリーダー（HP18）を倒すと勝利。</li>
+      <li>各プレイヤーは対戦前に自分の8×4ボードを構築し、5体の駒を配置する。対戦時は両者のボードを接続した8×8盤面で戦う。</li>
+      <li>相手の駒をすべて倒すと勝利。30ラウンド経過時は残りHP合計で判定（暫定）。</li>
       <li>自分のターン開始時にAPが1増える（最大AP＝自分のターン数、上限10）。余ったAPは持ち越せない。</li>
-      <li>駒カードと地形カードは共通のコスト枠。デッキ総コスト上限は55（仮）。</li>
-      <li>召喚は自陣2列。召喚したターンは行動不可（速攻を除く）。移動は1マスごとに地形の進入AP、攻撃は1AP。</li>
-      <li>地形には防御・射程などの共通効果と、種族ごとのボーナスがある。水辺は水棲・飛行のみ進入可。</li>
-      <li>地形ダメージのタイミングは企画上未決定のため、プロトタイプでは「進入時」を既定とし、設定で変更可能。</li>
-      <li>デッキが尽きて引けないと、リーダーが疲労ダメージを受ける（暫定ルール）。</li>
+      <li>駒と地形は共通のコスト枠。デッキ総コスト上限は55（仮）。</li>
+      <li>移動は1マスごとに地形の進入AP、攻撃は1AP。地形には防御・射程などの共通効果と種族ボーナスがある。水辺は水棲・飛行のみ進入可。</li>
+      <li>5体の初期配置の詳細と、地形ダメージのタイミングは企画上未決定。プロトタイプでは自陣の任意マスに配置可、地形ダメージは「進入時」を既定とする。</li>
     </ul>
   </details>
+</section>
+
+<section id="build" class="panel hidden">
+  <h2 id="buildTitle">ボード構築</h2>
+  <p id="buildHelp" class="build-help"></p>
+  <div class="build-layout">
+    <div>
+      <div id="buildBoard" class="board build-board"></div>
+      <p class="build-note">上側が前線（相手ボードとの接続面）、下側が後方です</p>
+    </div>
+    <div class="build-side">
+      <h3>地形カード</h3>
+      <div id="terrainPalette" class="palette"></div>
+      <h3>駒（5体）</h3>
+      <div id="piecePalette" class="palette"></div>
+      <div class="build-actions">
+        <button id="autoBuildBtn" class="sub-btn">おまかせ配置</button>
+        <button id="clearBuildBtn" class="sub-btn">配置をリセット</button>
+        <button id="battleStartBtn" class="gold-btn">対戦開始</button>
+      </div>
+      <p id="buildStatus" class="build-status"></p>
+    </div>
+  </div>
 </section>
 
 <main id="game" class="hidden">
@@ -41,16 +63,13 @@
     <div id="statusRed" class="player-status red"></div>
   </div>
 
-  <div id="board" class="board"></div>
+  <div id="board" class="board battle-board"></div>
 
   <div class="controls">
-    <div id="selectedInfo" class="selected-info">手札のカード、または自分の駒を選んでください</div>
+    <div id="selectedInfo" class="selected-info">自分の駒を選んでください</div>
     <button id="endTurnBtn" class="gold-btn">ターン終了</button>
     <button id="restartBtn" class="sub-btn">最初から</button>
   </div>
-
-  <h3 id="handTitle">手札</h3>
-  <div id="hand" class="hand"></div>
 
   <h3>ログ</h3>
   <div id="log" class="log"></div>

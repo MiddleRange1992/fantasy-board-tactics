@@ -4,71 +4,85 @@ const data = require("../js/data.js");
 const E = require("../js/engine.js");
 E.setData(data);
 
-// デッキ総コスト（駒+地形の共通枠）が上限55以内
+// デッキ: 駒5体、総コスト（駒+地形の共通枠）が上限55以内
 for (const id of Object.keys(data.DECKS)) {
+  assert.strictEqual(data.DECKS[id].pieces.length, 5, id + " pieces=5");
   const total = data.deckTotalCost(id);
   assert(total <= E.RULES.deckCostCap, id + " deck cost " + total + " exceeds cap");
   console.log("deck", id, "total cost", total);
 }
 
+// ボード構築: 自陣8×4の外には置けない。5体配置で対戦開始できる
+{
+  const s = E.createSetup("forest", "ember", 42);
+  let r = E.setTerrain(s, 0, 0, 0, "forest"); // 相手陣地
+  assert(!r.ok, "cannot build on enemy half");
+  r = E.setTerrain(s, 0, 0, 7, "forest");
+  assert(r.ok, r.reason);
+  r = E.placePiece(s, 0, "elf_archer", 0, 0);
+  assert(!r.ok, "cannot place on enemy half");
+  E.autoBuild(s, 0);
+  E.autoBuild(s, 1);
+  assert.strictEqual(E.placedCount(s, 0), 5);
+  assert.strictEqual(E.placedCount(s, 1), 5);
+  r = E.startBattle(s);
+  assert(r.ok, r.reason);
+  assert.strictEqual(s.phase, "battle");
+  console.log("board build ok");
+}
+
 // AP: ターンごとに+1、持ち越しなし、上限10
 {
-  const s = E.createGame("forest", "ember", 42);
+  const s = E.createSetup("forest", "ember", 7);
+  E.autoBuild(s, 0); E.autoBuild(s, 1); E.startBattle(s);
   assert.strictEqual(s.players[0].ap, 1, "turn1 AP=1");
-  s.players[0].ap = 0;
-  E.endTurn(s); // 赤ターン1
+  E.endTurn(s);
   assert.strictEqual(s.players[1].ap, 1);
-  E.endTurn(s); // 青ターン2
-  assert.strictEqual(s.players[0].ap, 2, "turn2 AP=2 (no carryover needed)");
-  for (let i = 0; i < 30; i++) E.endTurn(s);
+  E.endTurn(s);
+  assert.strictEqual(s.players[0].ap, 2, "turn2 AP=2");
+  for (let i = 0; i < 40 && s.winner === null; i++) E.endTurn(s);
   assert(s.players[0].maxAp <= 10 && s.players[1].maxAp <= 10, "AP cap 10");
   console.log("AP progression ok");
 }
 
-// 召喚と攻撃、地形防御
+// 地形ルール: 水辺は水棲のみ、溶岩は進入時ダメージ（既定）
 {
-  const s = E.createGame("forest", "ember", 7);
-  const p = s.players[0];
-  p.ap = 10; p.maxAp = 10;
-  p.hand = ["elf_archer"];
-  const spots = E.legalSummons(s, 0, "elf_archer");
-  assert(spots.length > 0);
-  const r = E.summon(s, 0, 0, spots[0].x, spots[0].y);
+  const s = E.createSetup("sea", "forest", 3);
+  let r = E.setTerrain(s, 0, 1, 4, "water");
   assert(r.ok, r.reason);
-  assert.strictEqual(p.ap, 8, "summon cost 2");
-  // 召喚ターンは攻撃不可
-  assert.strictEqual(E.legalAttacks(s, r.piece).length, 0);
-  console.log("summon ok");
-}
-
-// 水辺には水棲・飛行以外入れない / 溶岩ダメージ（entry）
-{
-  const s = E.createGame("sea", "forest", 3);
-  const p = s.players[0];
-  p.ap = 10;
-  p.hand = ["sea_lancer", "water", "lava"];
-  const waterSpot = E.tileAt(s, 1, 0);
-  let r = E.placeTerrain(s, 0, 1, 1, 0);
-  assert(r.ok, r.reason);
-  r = E.summon(s, 0, 0, 1, 0);
-  assert(r.ok, "aquatic can summon on water: " + r.reason);
+  r = E.placePiece(s, 0, "sea_lancer", 1, 4);
+  assert(r.ok, "aquatic on water: " + r.reason);
   assert.strictEqual(E.effectiveAtk(s, r.piece), 3, "sea race +1 atk on water");
-  // 溶岩を置くと侵入ダメージ
-  r = E.placeTerrain(s, 0, 0, 1, 0);
+  r = E.placePiece(s, 0, "undead_bone", 2, 4);
   assert(r.ok, r.reason);
-  assert.strictEqual(E.tileAt(s, 1, 0).piece.hp, 2, "lava entry damage 2 (hp4->2)");
+  // 対戦開始後、溶岩へ移動するとダメージ
+  E.autoBuild(s, 1);
+  // 残りの駒を配置
+  for (const pid of s.players[0].pieceStock.slice()) {
+    outer: for (const y of E.homeRows(0)) for (let x = 0; x < 8; x++) {
+      if (E.placePiece(s, 0, pid, x, y).ok) break outer;
+    }
+  }
+  E.startBattle(s);
+  const bone = s.tiles.find((t) => t.piece && t.piece.pieceId === "undead_bone").piece;
+  s.players[0].ap = 10;
+  const lavaTile = E.tileAt(s, bone.x, bone.y - 1);
+  lavaTile.terrain = "lava"; // テスト用に直接変更
+  const hpBefore = bone.hp;
+  const mv = E.movePiece(s, bone, lavaTile.x, lavaTile.y);
+  assert(mv.ok, mv.reason);
+  assert.strictEqual(bone.hp, hpBefore - 2, "lava entry damage");
   console.log("terrain rules ok");
 }
 
-// AI対戦が最後まで進み、勝者が決まる（または上限ターンで止まる）
+// AI同士の対戦が決着する
 {
-  const s = E.createGame("forest", "ember", 99);
+  const s = E.createSetup("forest", "ember", 99);
+  E.autoBuild(s, 0); E.autoBuild(s, 1); E.startBattle(s);
   let turns = 0;
-  while (s.winner === null && turns++ < 200) {
-    E.aiTakeTurn(s, s.current);
-  }
-  assert(s.winner !== null, "game should finish within 200 turns, winner=" + s.winner);
-  console.log("AI vs AI finished, winner side", s.winner, "in", turns, "half-turns");
+  while (s.winner === null && turns++ < 200) E.aiTakeTurn(s, s.current);
+  assert(s.winner !== null, "game should finish, winner=" + s.winner);
+  console.log("AI vs AI finished, winner:", s.winner, "in", turns, "half-turns");
 }
 
 console.log("ALL TESTS PASSED");
